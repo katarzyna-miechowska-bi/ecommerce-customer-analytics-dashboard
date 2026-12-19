@@ -170,4 +170,4 @@ Unused columns and measures were removed (checked with Measure Killer).
 ---
 
 ## Tools and skills
-Power BI Desktop · Power Query (M) · DAX · star-schema modelling · KPI design · segmentation · data quality handling · storytelling with data · Python (reconciliation of results).
+Power BI Desktop · Power Query (M) · DAX · star-schema modelling · KPI design · segmentation · data quality handling · storytelling with data 
