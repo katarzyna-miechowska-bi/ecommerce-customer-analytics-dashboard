@@ -82,7 +82,6 @@ Other segments (Recency, Inactivity, Social Engagement, Purchase, Membership) ar
   - missing mobile-app usage (10% of customers) → Unknown
   - purchases ≤ 0 → Unknown purchase segment
 - All segments (age, inactivity, recency, login, mobile app, social engagement, LTV, purchase, membership) and the high-risk flag are built in Power Query. DAX is used for measures and a few display helpers.
-- The source path is hard-coded in the `Source` step (see [How to open and refresh](#how-to-open-and-refresh) below).
 
 ---
 
@@ -161,28 +160,10 @@ Unused columns and measures were removed (checked with Measure Killer).
 │   ├── 06_churn_analysis.png
 │   ├── 07_drillthrough_customer_churn_risk.png
 │   └── 08_recommendations.png
-├── powerquery/
-├── dax/
 └── ecommerce_customer_insights.pbix
 ```
-
----
-
-## How to open and refresh
-
-1. Download `ecommerce_customer_churn_dataset.csv` from the Kaggle link above.
-2. Open the `.pbix` in **Power BI Desktop**.
-3. *Transform data → FACT_Customers → Source* and set the path to your CSV.
-4. *Close & Apply*, then **Refresh**.
-
 ---
 
 ## Tools and skills
 
-Power BI Desktop · Power Query (M) · DAX · star-schema modelling · KPI design · segmentation · data quality handling · storytelling with data · Python (reconciliation of results)
-
----
-
-## Author
-
-**[Your Name]** · [LinkedIn](https://www.linkedin.com/in/your-profile)
+Power BI Desktop · Power Query (M) · DAX · star-schema modelling · KPI design · segmentation · data quality handling · storytelling with data 
