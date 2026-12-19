@@ -122,7 +122,7 @@ Other segments (Recency, Inactivity, Social Engagement, Purchase, Membership) ar
 
 ## Validation and QA
 
-Headline numbers were reconciled against the raw CSV in Python (revenue, churn, LTV segments, country and cohort figures).
+Headline numbers were reconciled against the raw CSV (revenue, churn, LTV segments, country and cohort figures).
 
 Issues found and fixed during the review:
 
