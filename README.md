@@ -161,13 +161,5 @@ Unused columns and measures were removed (checked with Measure Killer).
 
 ---
 
-## How to open and refresh
-1. Download `ecommerce_customer_churn_dataset.csv` from the Kaggle link above.
-2. Open the `.pbix` in Power BI Desktop.
-3. **Transform data → FACT_Customers → Source** and set the path to your CSV.
-4. **Close & Apply**, then **Refresh**.
-
----
-
 ## Tools and skills
 Power BI Desktop · Power Query (M) · DAX · star-schema modelling · KPI design · segmentation · data quality handling · storytelling with data 
