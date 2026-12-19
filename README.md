@@ -1,450 +1,129 @@
-# 🛒 E-commerce Customer Analytics Dashboard | Power BI 
-
-## 📌 Project Overview
-
-The E-commerce Customer Analytics Dashboard is an end-to-end Business Intelligence solution developed in Power BI to analyze customer value, purchasing behavior, engagement, retention, and churn risk.
-
-The project transforms raw customer and transactional data into actionable business insights, enabling stakeholders to identify high-value customer segments, understand revenue drivers, detect churn risks, and make data-driven decisions to improve customer lifetime value and business growth.
-
+E-commerce Customer Insights Dashboard (Power BI)
+An end-to-end Power BI project that analyses customer churn and lifetime value (LTV) for an e-commerce business and turns the findings into prioritised retention actions.
+Live report: https://app.powerbi.com/view?r=eyJrIjoiYTY0MmQ3MjctNjhiYS00NTg1LWI0ZGUtZDA5NjBmMWI4NmRmIiwidCI6IjNkZmU5YWI2LTgxYmYtNDkxYy1iNjcwLTAxYzgyNGEwOWUxOSJ9
+![Landing page](screenshots/01_landing.png)
 ---
-
-## 🎯 Business Objective
-
-The primary goal of this project was to answer critical business questions:
-
-* Which customer segments generate the highest revenue and lifetime value?
-* What behavioral factors influence customer retention and churn?
-* How does customer engagement impact business performance?
-* Which customers are at risk of churning?
-* What revenue is currently at risk?
-* Which actions can improve customer retention and long-term profitability?
-
+Business questions
+What drives customer churn and lost revenue?
+Which customer segments deliver the highest value?
+Where should retention and marketing efforts focus next?
+Audience: Marketing Managers, CRM / Retention Teams, Product Owners.
 ---
-
-## 📊 Dataset
-
-The analysis is based on customer and transactional e-commerce data covering approximately **50,000 customers**.
-
-The dataset includes:
-
-* Customer transactions
-* Purchase history
-* Revenue and spending behavior
-* Customer Lifetime Value (LTV)
-* Customer tenure
-* Customer engagement metrics
-* Login activity
-* Cart abandonment behavior
-* Geographic information
-* Churn and retention indicators
-
+Key findings
+#	Finding	Evidence
+1	Churn is the main value risk.	14.5K customers (28.9%) churned, taking $20.6M of LTV (28.6% of $72.0M). Churned and active customers have similar average LTV ($1,425 vs $1,447), so every lost customer costs roughly the average.
+2	High and VIP customers carry most of the value and most of the loss.	High + VIP are 38.3% of customers, 62.1% of LTV and 69.8% of LTV lost ($14.4M). Their churn is 30.5% vs 22.6% in Mid. LTV tracks purchase frequency (r = 0.62), not order value (r = 0.15).
+3	Socially engaged customers are worth more (association, not cause).	High social engagement (3.1% of customers): ≈2.1x LTV, +12 purchases, churn 16.7% vs 32.5% in Low (15.9 pp). The score partly mirrors login activity (r = 0.59).
+4	Churn is concentrated in identifiable groups.	Ages 18–25 churn at 45.5% vs ~26% in older groups; tenure matters far less (44–48% across tenure bands within 18–25). Inactivity over 90 days is a narrow signal: 1,129 dormant customers ($1.89M LTV) and only ~8% of all churners.
+5	Country differences are small.	≈2% spread in average LTV and 27.3–29.9% churn across countries.
+Impact scenarios in the report are simple arithmetic (customers × average LTV), e.g. −1 pp churn ≈ 500 customers ≈ $0.7M LTV preserved. They are illustrations, not forecasts.
 ---
-
-## 🛠️ Tools & Technologies
-
-* Power BI
-* Power Query
-* DAX
-* Data Modeling
-* Excel
-* Business Intelligence
-* Data Visualization
-
+Dashboard pages
+Page	What it answers
+![Executive](screenshots/02_executive_overview.png) Executive Overview	Headline KPIs (revenue, customers, LTV, AOV, churn), revenue by country, KPIs by sign-up cohort.
+![Customer](screenshots/03_customer_overview.png) Customer Overview	LTV segments, customer vs LTV contribution, country and tenure view.
+![Behavior](screenshots/04_behavior_engagement_analytics.png) Behavior & Engagement	Social engagement segments, behavioural differences, LTV by login and mobile-app segment.
+![Mobile](screenshots/05_drillthrough_mobile_app_segment.png) Drill-through: Mobile App Segment	Performance and churn by mobile-app usage.
+![Churn](screenshots/06_churn_analysis.png) Churn Analysis	Churn by age, tenure, inactivity and LTV segment; revenue lost; high-risk group.
+![Risk](screenshots/07_drillthrough_customer_churn_risk.png) Drill-through: Customer Churn Risk	Customer-level profiles behind the churn-risk segments.
+![Recs](screenshots/08_recommendations.png) Recommendations	Four prioritised actions with KPI, owner, timeframe and linked chart.
 ---
-
-# 🏗️ Data Model
-
-## 📐 Data Model Structure
-The project utilizes a highly optimized **Star Schema** architecture designed to minimize analytical complexity, guarantee performance, and enforce clean data context propagation across all metrics.
-
-The structure isolates transactional and behavioral attributes into a single central fact table, surrounded by dedicated dimensional boundaries.
-
-### Data Model Schema Diagram
-![Data Model Schema](images/data-model.png)
-
-*   **Central Fact Table:**
-    *   `FACT_Customers` – Holds primary customer transactional details, metrics, and foreign keys. Columns used for data relationships have been hidden from the report view to streamline usability and enforce model security.
-*   **Dimension Tables:**
-    *   `Dim_Age` – Groups customer demographics based on specific age brackets for targeted marketing.
-    *   `Dim_LTV_Segment` – Defines structural tiers for Low, Mid, and High customer value.
-    *   `DIM_Login_Segment` – Captures engagement groups built upon historical customer log-in frequencies.
-    *   `DIM_Mobile_Segment` – Evaluates specific behaviors driven by mobile application interaction.
-
+Data
+Source: E-commerce Customer Behavior Dataset (Kaggle)
+Size: 50,000 customers, one row per customer, 25 columns (demographics, behaviour, purchases, LTV, `Churned` flag, sign-up quarter).
+Not included in this repository. Download the CSV from Kaggle and check the dataset's license before reusing it.
+No dates: the only time field is the sign-up quarter (Q1–Q4), so cohorts are static segments, not a time series.
 ---
-
-# 🧠 Key DAX Measures
-
-The analytical power of this dashboard relies on core DAX measures that dynamically evaluate customer behavior, financial metrics, and retention risks across varying report filters:
-
-### 📈 Average Customer Lifetime Value (LTV)
-Measures the total revenue generated per customer over their lifetime, serving as the foundation for value-based segmentation.
-
-### 📉 Churn Rate
-The percentage of customers who have stopped engaging or purchasing within a defined period, used to track loyalty and retention health.
-
-### ⚠️ Revenue at Risk
-Estimates the potential future revenue loss by isolating active customers who exhibit high-risk churn indicators.
-
-### 🕹️ Engagement Score
-A composite metric calculated based on login frequency, site activity, and purchase behavior to quantify overall customer interaction.
-
-### 🛒 Average Order Value (AOV)
-Measures the average revenue generated per transaction, tracking buying patterns and checkout quality.
-
+Data model
+Star schema with one fact table and four dimensions (all one-to-many, single direction).
+```
+Dim_Age ─────┐
+Dim_LTV_Segment ─┤
+DIM_Login_Segment ─┼──► FACT_Customers
+DIM_Mobile_Segment ┘
+```
+Helper tables (no relationships): `_Measures`, `KPI Table`, `Drivers Table`, `Dim_Country_TopN` (Top 5 countries + "Other").
+Other segments (Recency, Inactivity, Social Engagement, Purchase, Membership) are columns in the fact table with hidden sort columns. At 50K rows this keeps the model simple without extra relationships or the risk of mismatched labels.
 ---
-
-# 📈 Dashboard Structure
-
-## 1️⃣ Executive Overview
-
-Provides a high-level summary of business performance and customer health.
-
-### Key KPIs
-
-* Total Revenue ($79M)
-* Total Customers (49K)
-* Average Customer Lifetime Value ($1.44K)
-* Average Order Value ($123.22)
-* Churn Rate (28.9%)
-
-### Analysis Included
-
-* Quarterly Revenue Trend
-* Revenue Distribution by Country
-* Cohort Performance Analysis
-* Customer Retention Overview
-* Churn Risk Indicators
-
-### Key Insight
-
-Despite strong revenue growth, declining average order value and elevated churn indicate that growth quality may be deteriorating.
-
+Data preparation (Power Query)
+Types set explicitly; `Churned` parsed from 0/1 (also yes/no) to boolean.
+Missing or invalid values are never silently turned into zeros. They are labelled "Unknown" in every segment:
+age < 18, > 100 or missing → Unknown
+negative or missing days since last purchase → Unknown
+missing social-engagement score → Unknown
+missing mobile-app usage (10% of customers) → Unknown
+purchases ≤ 0 → Unknown purchase segment
+All segments (age, inactivity, recency, login, mobile app, social engagement, LTV, purchase, membership) and the high-risk flag are built in Power Query. DAX is used for measures and a few display helpers.
+The source path is hard-coded in the `Source` step (see How to open below).
 ---
-
-## 2️⃣ Customer Overview
-
-Analyzes customer value distribution and segment contribution to revenue.
-
-### Key KPIs
-
-* Average Purchases (13.11)
-* High-Value Customer Share (38.2%)
-* Average Wishlist Items (4.0)
-* Average Pages per Session (8.7)
-
-### Analysis Included
-
-* Customer Distribution by LTV Segment
-* Customer vs LTV Contribution
-* Country-Level Customer Value Analysis
-* Customer Tenure Impact on LTV
-* Market Value by Country
-
-### Key Insight
-
-The Mid-Value customer segment generates 65.4% of total LTV, representing the largest opportunity for scalable growth.
-
+Metric and segment definitions
+Metric / segment	Definition
+Total Revenue	Σ (`Total_Purchases` × `Average_Order_Value`). Lifetime purchase revenue of the customers, not annual revenue.
+Average Order Value	Total Revenue ÷ total purchases (weighted).
+LTV	`Lifetime_Value` field from the dataset (not recomputed).
+Churn Rate	Churned customers ÷ customers (`Churned` flag from the dataset).
+Revenue Lost	Σ LTV of churned customers.
+Dormant customers	Not churned and > 90 days since last purchase.
+Engagement Risk Revenue	LTV of non-churned customers with login frequency < 3 and cart abandonment > 60%.
+Behavioral Engagement Score	0.3 × logins + 0.2 × session duration + 0.2 × pages/session + 0.2 × email open rate + 0.1 × wishlist items. Averaged over customers with complete inputs (~83%).
+Frequent Users	Login frequency > 5.
+LTV Segment	Low < $500 · Mid $500–1,500 · High $1,500–3,000 · VIP ≥ $3,000
+Social Engagement Segment	High ≥ 70 · Medium 40–69 · Low < 40 · Unknown (missing score)
+Login Segment	Low ≤ 4 · Medium 5–14 · High ≥ 15
+Mobile App Segment	Low ≤ 10 · Medium 11–25 · High 26–40 · Very High > 40 · Unknown
+Age Group	18–25 · 26–35 · 36–45 · 46–55 · 56+ · Unknown
+Inactivity Segment	0–30 · 31–60 · 61–90 · 90+ days · Unknown
+Recency Segment	Low ≤ 30 · Medium 31–60 · High 61–90 · Critical > 90 days · Unknown (includes already-churned customers)
+Tenure	0–1 · 1–2 · 2–4 · 4+ years
 ---
-
-## 3️⃣ Behavior & Engagement Analytics
-
-Explores customer engagement patterns and their impact on business outcomes.
-
-### Key KPIs
-
-* Average Engagement Score (14.7)
-* High Engagement Customer Share (29.1%)
-* Active Customers (75.6%)
-* Engagement Distribution
-
-### Analysis Included
-
-* Customer Engagement vs Lifetime Value
-* Customer Lifetime Value by Login Segment
-* Churn Rate by Engagement Segment
-* Mobile App Engagement Analysis
-* Behavioral Differences Between High and Low Engagement Customers
-
-### Key Insight
-
-Highly engaged customers generate approximately 2x higher lifetime value than low-engagement customers.
-
+Recommendations (summary)
+Action	Why	Owner
+Make churn rate the lead KPI of the retention program and report it with LTV preserved	Churn costs $20.6M of LTV	CRM / Marketing
+Prioritise High + VIP retention; grow Mid through repeat purchases	62% of LTV and 70% of LTV lost sit in High + VIP	CRM / Marketing
+Use social engagement as a targeting signal and test personalisation against a holdout group	Association only; not proven causal	CRM / Growth
+Three triggers: 18–25 onboarding, high-risk flag (login < 3 and cart abandonment > 60%), win-back for 1,129 dormant customers	Churn is concentrated in known groups	CRM
 ---
-
-## 4️⃣ Mobile App Segment Drill-Down
-
-Provides detailed profiling of customers based on mobile app activity and purchase behavior.
-
-### Key KPIs
-
-* Total Customers (49K)
-* Churn Rate (28.9%)
-* Average LTV ($1.44K)
-* Average Order Value ($123.22)
-* Average Purchases (13.11)
-
-### Analysis Included
-
-* Customer Lifetime Value by Mobile App Segment
-* Login Activity Analysis
-* Cart Abandonment Trends (+10.0 pp)
-* Purchase Behavior by Segment
-* Revenue and Churn by Purchase Frequency
-
-### Key Insight
-
-Customers with higher mobile engagement demonstrate significantly higher lifetime value and lower churn rates.
-
+Validation and QA
+Headline numbers were reconciled against the raw CSV in Python (revenue, churn, LTV segments, country and cohort figures).
+Issues found and fixed during the review:
+blanks counted as zero in segments and in Returns Rate (now Unknown or excluded);
+cohort delta labels that produced misleading ratios when no single quarter was selected;
+share measures that ignored slicers (`ALL` replaced by `ALLSELECTED`);
+inconsistent LTV segment definitions across visuals (now one definition);
+mixed revenue and LTV bases in loss metrics (labels now state which is used);
+mis-scaled cart-abandonment threshold in the risk flag (0–100 scale).
+Unused columns and measures were removed (checked with Measure Killer).
 ---
-
-## 5️⃣ Churn Analysis
-
-Identifies key drivers of customer churn and quantifies revenue impact.
-
-### Key KPIs
-
-* Churned Customers (14K)
-* Revenue Lost ($20.2M)
-* Revenue at Risk ($3.0M)
-* Overall Churn Rate (28.9%)
-* High-Risk Churn Segment (56.6%)
-
-### Analysis Included
-
-* Churn Rate by Age Group
-* Churn Rate by Customer Tenure
-* Churn Rate by Inactivity Segment
-* Revenue Loss by LTV Segment
-* Revenue at Risk Analysis
-* High-Value Customer Churn Impact
-
-### Key Insight
-
-Customers aged 18–25 in their first year of membership exhibit the highest churn risk, particularly when inactive for extended periods.
-
+Limitations
+Cohorts are not time. There are no dates, so the "Quarterly Revenue Trend" compares sign-up cohorts. The Q4 cohort shows +29% purchases per customer at the same AOV and LTV; the cause cannot be identified in the dataset.
+LTV is taken from the dataset. It is only weakly related to purchases × AOV (r = 0.32), and revenue per customer ($1,618) is higher than LTV ($1,441), so revenue and LTV are reported separately and not mixed.
+Findings are associations, not causal effects. Impact numbers are arithmetic scenarios and should be validated with a holdout test.
+The dataset's generation process is not documented here, so the project is best read as a demonstration of method rather than conclusions about a real business.
+The "High-Risk Churn" figure (18–25 and inactive > 90 days) rests on a small group (~350 customers).
 ---
-
-## 6️⃣ Customer Churn Risk Drill-Down
-
-Provides a detailed investigation of customers identified as high churn risk.
-
-### Key KPIs
-
-* Customers at Risk (14K)
-* Average LTV ($1.44K)
-* Average Days Since Last Purchase (30)
-* Average Cart Abandonment Rate (57.1%)
-* Average Login Frequency (11.6)
-
-### Analysis Included
-
-* Customer Distribution by Days Since Last Purchase
-* Cart Abandonment vs Customer LTV by Churn Status
-* Customer Distribution by Country
-* Customer Risk Profiling Table with Detailed Metrics
-
-### Key Insight
-
-Customers with prolonged inactivity, low login frequency, and high cart abandonment rates exhibit significantly higher churn probability and represent the largest source of future revenue risk.
-
+Repository structure
+```
+├── README.md
+├── screenshots/              # report pages (01–08)
+    ├── 01_landing.png
+    ├── 02_executive_overview.png
+    ├── 03_customer_overview.png
+    ├── 05_drillthrough_mobile_app_segments.png
+    ├── 06_churn_analysis.png
+    ├──  07_drillthrough_customer_churn_risk.png
+    └── 08_recommendations.png
+├── powerquery/               # Power Query (M) script
+├── dax/                      # DAX measures
+└── ecommerce_customer_insights.pbix
+```
 ---
-
-## 7️⃣ Recommendations
-
-Converts analytical findings into business actions and prioritizes initiatives based on expected impact.
-
-Each recommendation includes:
-
-* Business Insight
-* Strategic Recommendation
-* Expected Business Impact
-* KPI Ownership
-* Priority Level
-* Responsible Team
-* Timeframe
-* Supporting Visualization
-
+How to open and refresh
+Download `ecommerce_customer_churn_dataset.csv` from the Kaggle link above.
+Open the `.pbix` in Power BI Desktop.
+Transform data → FACT_Customers → Source and set the path to your CSV.
+Close & Apply, then Refresh.
 ---
-
-# 📊 Key Business Insights
-
-### 💡 Insight #1 – Growth Is Driven by Low-Quality Revenue
-
-**Finding**
-
-Despite strong revenue growth ($79M, +4.4x), declining AOV and high churn indicate that growth may not be sustainable.
-
-**Recommendation**
-
-Shift focus from acquisition-led growth to value-led growth centered on retention, LTV, and customer quality.
-
-**Expected Impact**
-
-* +8–12% LTV
-* -3–5 pp Churn
-
-**KPIs**
-
-* LTV
-* AOV
-* Churn Rate
-
+Tools and skills
+Power BI Desktop · Power Query (M) · DAX · star-schema modelling · KPI design · segmentation · data quality handling · storytelling with data · Python (reconciliation of results).
 ---
-
-### 💡 Insight #2 – Mid-Value Customers Are the Main Growth Lever
-
-**Finding**
-
-The Mid-Value segment contributes 65.4% of total LTV and represents the largest customer group.
-
-**Recommendation**
-
-Implement targeted upselling and cross-selling initiatives to move customers into higher-value tiers.
-
-**Expected Impact**
-
-* +8–12% LTV
-
-**KPIs**
-
-* LTV by Segment
-* Upgrade Rate
-
----
-
-### 💡 Insight #3 – Engagement Is the Strongest Driver of Customer Value
-
-**Finding**
-
-Highly engaged customers generate approximately twice the lifetime value of low-engagement customers.
-
-**Recommendation**
-
-Increase engagement through personalization, CRM automation, and mobile app adoption strategies.
-
-**Expected Impact**
-
-* +10–15% LTV
-* -5–8 pp Churn
-
-**KPIs**
-
-* Engagement Score
-* LTV
-* Churn Rate
-
----
-
-### 💡 Insight #4 – Inactivity Is the Strongest Churn Trigger
-
-**Finding**
-
-Churn increases rapidly among customers inactive for more than 90 days, peaking within the high-risk segments.
-
-**Recommendation**
-
-Deploy automated reactivation programs at critical inactivity thresholds (30, 60, and 90+ days).
-
-**Expected Impact**
-
-* -6–10 pp Churn
-
-**KPIs**
-
-* Inactive Users %
-* Reactivation Rate
-* Churn Rate
-
----
-
-# 🧠 Skills Demonstrated
-
-## Data Preparation
-
-* Data cleaning and transformation
-* Power Query ETL processes
-* Data quality validation
-
-## Data Modeling
-
-* Star Schema Design
-* Fact & Dimension Modeling
-* Relationship Management
-
-## DAX & Analytics
-
-* Customer Lifetime Value (LTV)
-* Churn Rate Calculations
-* Revenue at Risk Metrics
-* Customer Segmentation
-* Cohort Analysis
-* KPI Development
-
-## Data Visualization
-
-* Interactive Dashboard Design
-* Executive Reporting
-* Customer Segmentation Visualizations
-* Churn Analytics Dashboards
-* Business Storytelling
-
-## Business Analysis
-
-* Customer Analytics
-* Retention Analysis
-* Churn Prediction Support
-* Revenue Optimization
-* Strategic Recommendation Development
-
----
-
-# 📷 Dashboard Preview
-
-### Executive Overview
-
-![Executive Overview](images/executive-overview.png)
-
-### Customer Overview
-
-![Customer Overview](images/customer-overview.png)
-
-### Behavior & Engagement Analytics
-
-![Behavior Analysis](images/behavior-engagement-analytics.png)
-
-### Mobile App Segment Drill-Down
-
-![Mobile Segment](images/mobile-app-segment.png)
-
-### Churn Analysis
-
-![Churn Analysis](images/churn-analysis.png)
-
-### Customer Churn Risk Drill-Down
-
-![Customer Risk](images/customer-churn-risk.png)
-
-### Recommendations
-
-![Recommendations](images/recommendations.png)
-
----
-
-# 🔗 Project Links
-
-**Power BI Dashboard:** [https://app.powerbi.com/view?r=eyJrIjoiYTY0MmQ3MjctNjhiYS00NTg1LWI0ZGUtZDA5NjBmMWI4NmRmIiwidCI6IjNkZmU5YWI2LTgxYmYtNDkxYy1iNjcwLTAxYzgyNGEwOWUxOSJ9]
-
-**GitHub Repository:** [https://github.com/katarzyna-miechowska-bi/ecommerce-customer-analytics-dashboard]
-
----
-
-# 📬 Contact
-
-Feel free to connect with me on LinkedIn to discuss this project, Power BI development, Business Intelligence, or Data Analytics opportunities.
-
----
-
-# ⭐ Portfolio Project
-
-This project demonstrates a complete Business Intelligence workflow—from data preparation and modeling to advanced customer analytics, churn analysis, KPI development, and strategic business recommendations. The dashboard showcases how customer data can be transformed into actionable insights that support revenue growth, customer retention, and long-term business performance. 
 
