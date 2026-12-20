@@ -309,7 +309,6 @@ Unused columns and measures were removed (checked with Measure Killer).
 │   └── ecommerce_customers.m
 ├── dax/
 │   └── key_measures.dax
-└── ecommerce_customer_insights.pbix
 ```
 
 ---
