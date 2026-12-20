@@ -307,8 +307,8 @@ Unused columns and measures were removed (checked with Measure Killer).
 │   └── 08_recommendations.png
 ├── powerquery/
 │   └── ecommerce_customers.m
-├── dax/
-│   └── key_measures.dax
+└── dax/
+    └── key_measures.dax
 ```
 
 ---
