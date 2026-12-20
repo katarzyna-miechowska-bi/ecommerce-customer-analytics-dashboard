@@ -1,0 +1,99 @@
+// E-commerce Customer Insights: key DAX measures
+// Table: _Measures. Related tables: FACT_Customers (fact) and the dimension tables described in the README.
+// This file contains the measures that carry the core logic. The model has 105 measures in total
+// (KPI cards, cohort comparisons, labels and colours, tooltips).
+// Note: [Total Customers] = COUNTROWS ( FACT_Customers ).
+
+// ===== CORE KPIs =====
+
+Total Revenue =
+SUMX (
+    FACT_Customers,
+    FACT_Customers[Total_Purchases] * FACT_Customers[Average_Order_Value]
+)
+
+Churned Customers =
+CALCULATE (
+    COUNTROWS ( FACT_Customers ),
+    FACT_Customers[Churned] = TRUE ()
+)
+
+Churn Rate % =
+DIVIDE ( [Churned Customers], [Total Customers], 0 )
+
+// ===== CHURN AND RISK =====
+
+Revenue Lost (Churned) =
+CALCULATE (
+    SUM ( FACT_Customers[Lifetime_Value] ),
+    FACT_Customers[Churned] = TRUE ()
+)
+
+Dormant Customers (>90d) =
+CALCULATE (
+    COUNTROWS ( FACT_Customers ),
+    FACT_Customers[Churned] = FALSE (),
+    FACT_Customers[Days_Since_Last_Purchase] > 90
+)
+
+Engagement Risk Revenue =
+CALCULATE (
+    SUM ( FACT_Customers[Lifetime_Value] ),
+    FACT_Customers[High Risk Flag] = 1,
+    FACT_Customers[Churned] = FALSE ()
+)
+
+// ===== ENGAGEMENT =====
+
+Avg Engagement Score =
+ROUND (
+    AVERAGEX (
+        FILTER (
+            FACT_Customers,
+            AND (
+                NOT ISBLANK ( FACT_Customers[Session_Duration_Avg] ),
+                AND (
+                    NOT ISBLANK ( FACT_Customers[Pages_Per_Session] ),
+                    NOT ISBLANK ( FACT_Customers[Email_Open_Rate] )
+                )
+            )
+        ),
+        FACT_Customers[Login_Frequency] * 0.3
+            + FACT_Customers[Session_Duration_Avg] * 0.2
+            + FACT_Customers[Pages_Per_Session] * 0.2
+            + FACT_Customers[Email_Open_Rate] * 0.2
+            + FACT_Customers[Wishlist_Items] * 0.1
+    ),
+    1
+)
+
+// ===== SHARES AND NARRATIVE =====
+
+Customer Share % =
+DIVIDE (
+    [Total Customers],
+    CALCULATE ( [Total Customers], ALLSELECTED ( FACT_Customers ) )
+)
+
+Business Insight =
+VAR Revenue = [Total Revenue]
+VAR Churn   = [Churn Rate %]
+VAR LTV     = CALCULATE ( AVERAGE ( FACT_Customers[Lifetime_Value] ) )
+VAR ChurnComment =
+    SWITCH (
+        TRUE (),
+        Churn >= 0.30, "indicating a potential retention risk.",
+        Churn >= 0.20, "indicating moderate churn risk.",
+        "remaining within a healthy range."
+    )
+VAR RevenueFormatted = FORMAT ( ROUND ( Revenue / 1000000, 0 ), "$#,#0" ) & "M"
+VAR LTVFormatted =
+    IF (
+        LTV >= 1000,
+        FORMAT ( ROUND ( LTV / 1000, 2 ), "$#,##0.00" ) & "K",
+        FORMAT ( LTV, "$#,##0.00" )
+    )
+RETURN
+    "Customers generated " & RevenueFormatted
+        & " in revenue with an average LTV of " & LTVFormatted
+        & ". The churn rate reached " & FORMAT ( Churn, "0.0%" ) & ", " & ChurnComment
